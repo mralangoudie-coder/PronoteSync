@@ -1,197 +1,462 @@
 {
-  "29#hRrA00b3T5fqnrMUuIg2mNcFH-vnrfmpOsD4ZzV1_kk": {
-    "fingerprint": "ANGLAIS LV1 (04)|2026-12-14T08:00:00|2026-12-14T08:55:00|Normal",
+  "prn8bf055406ef78001e9f59147101ca670": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-11-30T08:00:00|2026-11-30T08:55:00|Normal",
     "summary": "ANGLAIS LV1 (04)",
-    "start": "2026-12-14T08:00:00"
+    "start": "2026-11-30T08:00:00"
   },
-  "29#_7C39_ijSTFfB61bRxEghxk-jUqUv1Rr-VQILWDCjG4": {
-    "fingerprint": "FRANCAIS (12)|2026-12-14T08:55:00|2026-12-14T09:50:00|Normal",
+  "prndccb3b1fafe01118cc0c014b7c57c5d6": {
+    "fingerprint": "FRANCAIS (12)|2026-11-30T08:55:00|2026-11-30T09:50:00|Normal",
     "summary": "FRANCAIS (12)",
-    "start": "2026-12-14T08:55:00"
+    "start": "2026-11-30T08:55:00"
   },
-  "29#hepbIEfSsbT6wYTu0XoXbkh-OZ83safQLUOWOyNHi3k": {
-    "fingerprint": "ALLEMAND LV2 (09)|2026-12-14T10:10:00|2026-12-14T11:05:00|Normal",
+  "prnad0aaa4d10219e32dbf23784cf604dce": {
+    "fingerprint": "ALLEMAND LV2 (09)|2026-11-30T10:10:00|2026-11-30T11:05:00|Normal",
     "summary": "ALLEMAND LV2 (09)",
-    "start": "2026-12-14T10:10:00"
+    "start": "2026-11-30T10:10:00"
   },
-  "29#PZzqncAg5j4RESNkdCUEbYZRjgQuKZSZ_yH0Y-tdIeM": {
-    "fingerprint": "PHYSIQUE-CHIMIE (20PC)|2026-12-14T11:05:00|2026-12-14T12:00:00|Normal",
+  "prn4a7def130c19caaf2268de33f3f674fc": {
+    "fingerprint": "PHYSIQUE-CHIMIE (20PC)|2026-11-30T11:05:00|2026-11-30T12:00:00|Normal",
     "summary": "PHYSIQUE-CHIMIE (20PC)",
-    "start": "2026-12-14T11:05:00"
+    "start": "2026-11-30T11:05:00"
   },
-  "29#vs9twZ8oGHZcfddLF4e5LfKXi3tk-H6xTbKpfUOY76U": {
-    "fingerprint": "[CANCELED] PAEC - CHORALE (No room)|2026-12-14T12:30:00|2026-12-14T13:25:00|Prof. absent",
-    "summary": "[CANCELED] PAEC - CHORALE (No room)",
-    "start": "2026-12-14T12:30:00"
+  "prn9ffc49c2aff384b682207fd01dfeb03a": {
+    "fingerprint": "PAEC - CHORALE (No room)|2026-11-30T12:30:00|2026-11-30T13:25:00|Normal",
+    "summary": "PAEC - CHORALE (No room)",
+    "start": "2026-11-30T12:30:00"
   },
-  "29#Bd6IwFn5hvsc_GOX9RoSAXFbx_chS7nzVvr5PtPJBP8": {
+  "prn68adabb3d30c3da22b723d7536e1435c": {
     "fingerprint": "PARCOURS AVENIR (Poly)|2026-11-30T13:30:00|2026-11-30T16:30:00|Exceptionnel",
     "summary": "PARCOURS AVENIR (Poly)",
     "start": "2026-11-30T13:30:00"
   },
-  "29#JtDnMrLOYudEewcYFBELl8UT-ZiEWV89ZWh_d1he7vk": {
-    "fingerprint": "[CANCELED] EDUCATION MUSICALE TECHNIQUE (Poly)|2026-12-14T16:30:00|2026-12-14T17:25:00|Prof. absent",
+  "prn49b2f2297332796c9b199a2e837c1b58": {
+    "fingerprint": "[CANCELED] EDUCATION MUSICALE TECHNIQUE (Poly)|2026-11-30T16:30:00|2026-11-30T17:25:00|Session de conseil",
     "summary": "[CANCELED] EDUCATION MUSICALE TECHNIQUE (Poly)",
-    "start": "2026-12-14T16:30:00"
+    "start": "2026-11-30T16:30:00"
   },
-  "29#C-bav_5yx_B2P0R88jRcxxZXR4F-culk_lG913B-43w": {
+  "prn8c63de17de1c21a396619e820e2a79b0": {
     "fingerprint": "Unknown Subject (22)|2026-11-30T16:30:00|2026-11-30T17:45:00|Conseil de classe",
     "summary": "Unknown Subject (22)",
     "start": "2026-11-30T16:30:00"
   },
-  "29#MPvugx_F61aZJlQcKa-SfCRRZHJf_cLW5LbredMETG4": {
-    "fingerprint": "ED.PHYSIQUE & SPORT. (No room)|2026-12-15T08:00:00|2026-12-15T09:50:00|Normal",
-    "summary": "ED.PHYSIQUE & SPORT. (No room)",
-    "start": "2026-12-15T08:00:00"
+  "prnce2b435327c78523f4589db0ff544088": {
+    "fingerprint": "[CANCELED] ED.PHYSIQUE & SPORT. (No room)|2026-12-01T08:00:00|2026-12-01T09:50:00|Cours annul\u00e9",
+    "summary": "[CANCELED] ED.PHYSIQUE & SPORT. (No room)",
+    "start": "2026-12-01T08:00:00"
   },
-  "29#xzzhOO1FVSC0qDHSfDYqN2gO0oECzQ9ktmCrt5jZ6SY": {
-    "fingerprint": "FRANCAIS (12)|2026-12-15T10:10:00|2026-12-15T11:05:00|Normal",
+  "prn4ebb5df14f3ffc00739db52c5bf4904b": {
+    "fingerprint": "FRANCAIS (12)|2026-12-01T10:10:00|2026-12-01T11:05:00|Normal",
     "summary": "FRANCAIS (12)",
-    "start": "2026-12-15T10:10:00"
+    "start": "2026-12-01T10:10:00"
   },
-  "29#RxtosUK_9aE0wD1Z2z30KnxM-VfrpTRkBBYXmw6eSF4": {
-    "fingerprint": "ACCOMP.CHOIX ORIENT. (18)|2026-12-15T11:05:00|2026-12-15T12:00:00|Normal",
+  "prnee5f8b361b8f8dd3d0c39520715884db": {
+    "fingerprint": "ACCOMP.CHOIX ORIENT. (18)|2026-12-01T11:05:00|2026-12-01T12:00:00|Normal",
     "summary": "ACCOMP.CHOIX ORIENT. (18)",
-    "start": "2026-12-15T11:05:00"
+    "start": "2026-12-01T11:05:00"
   },
-  "29#-W_i2ji-HOt7swf_Bzxu-LQgBZLNFbtY9SFh2qfV1XQ": {
-    "fingerprint": "MATHEMATIQUES (18)|2026-12-16T08:00:00|2026-12-16T08:55:00|Normal",
+  "prn80c34e2606beee8ca113181788f37c6a": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-02T08:00:00|2026-12-02T08:55:00|Normal",
     "summary": "MATHEMATIQUES (18)",
-    "start": "2026-12-16T08:00:00"
+    "start": "2026-12-02T08:00:00"
   },
-  "29#MKlrr-AXZv0j2KAKTYrKs482-jhg9HvwOUomi43qE7o": {
-    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-16T08:55:00|2026-12-16T09:50:00|Normal",
+  "prnbaa38f8ae5e0461a6c723bd4d868d083": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-02T08:55:00|2026-12-02T09:50:00|Normal",
     "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
-    "start": "2026-12-16T08:55:00"
+    "start": "2026-12-02T08:55:00"
   },
-  "29#twlnubWO70nO2bf_-O2gub44EYyUYFIc_hU9tYZ193s": {
-    "fingerprint": "ANGLAIS LV1 (04)|2026-12-16T10:10:00|2026-12-16T11:05:00|Normal",
+  "prn4232579c7c47912cc6d39f94d711e156": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-12-02T10:10:00|2026-12-02T11:05:00|Normal",
     "summary": "ANGLAIS LV1 (04)",
-    "start": "2026-12-16T10:10:00"
+    "start": "2026-12-02T10:10:00"
   },
-  "29#HyvKso3mbQ78130jUz2hQ3zQNhz_k0XadTnl7UDgY50": {
-    "fingerprint": "FRANCAIS (12)|2026-12-16T11:05:00|2026-12-16T12:00:00|Normal",
+  "prn726bf91262f28057e23408b7b603ec3b": {
+    "fingerprint": "FRANCAIS (12)|2026-12-02T11:05:00|2026-12-02T12:00:00|Normal",
     "summary": "FRANCAIS (12)",
-    "start": "2026-12-16T11:05:00"
+    "start": "2026-12-02T11:05:00"
   },
-  "29#6yL6DZRx9l7fP-nJsOHby20mpYShtEYHECtZr4uCtts": {
-    "fingerprint": "MATHEMATIQUES (18)|2026-12-17T08:00:00|2026-12-17T08:55:00|Normal",
+  "prnf42631711e1fd0e5c12794827ff488a6": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-03T08:00:00|2026-12-03T08:55:00|Normal",
     "summary": "MATHEMATIQUES (18)",
-    "start": "2026-12-17T08:00:00"
+    "start": "2026-12-03T08:00:00"
   },
-  "29#XuWUU5KxbJaxRmJNvdKhplX7UEPZ-dfHs3INJ2T1I3Q": {
-    "fingerprint": "ANGLAIS LV1 (04)|2026-12-17T08:55:00|2026-12-17T09:50:00|Normal",
+  "prn415f331b0b44aad0d9702f934fe58ee5": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-12-03T08:55:00|2026-12-03T09:50:00|Normal",
     "summary": "ANGLAIS LV1 (04)",
-    "start": "2026-12-17T08:55:00"
+    "start": "2026-12-03T08:55:00"
   },
-  "29#6bTcPHaIwyI3zqlkksb7fWyn3pY4f-UiljZMvtesIqg": {
-    "fingerprint": "ALLEMAND LV2 (09)|2026-12-17T10:10:00|2026-12-17T11:05:00|Normal",
+  "prnadd916a506e1d23fdf08c82c5e0dfd92": {
+    "fingerprint": "ALLEMAND LV2 (09)|2026-12-03T10:10:00|2026-12-03T11:05:00|Normal",
     "summary": "ALLEMAND LV2 (09)",
-    "start": "2026-12-17T10:10:00"
+    "start": "2026-12-03T10:10:00"
   },
-  "29#mK6Q5pP5Deankf6qYLIfZDecfonkk6Hrel_H7FxNL5s": {
-    "fingerprint": "FRANCAIS (12)|2026-12-17T11:05:00|2026-12-17T12:00:00|Normal",
+  "prne40054ae3b5fb10fdc1204158c74957f": {
+    "fingerprint": "FRANCAIS (12)|2026-12-03T11:05:00|2026-12-03T12:00:00|Normal",
     "summary": "FRANCAIS (12)",
-    "start": "2026-12-17T11:05:00"
+    "start": "2026-12-03T11:05:00"
   },
-  "29#sYnc5JedfIeNiVQEifY1bXQoqBpQfXCUl3qbTz-vVOk": {
-    "fingerprint": "AS - BADMINGTON (No room)|2026-12-17T12:00:00|2026-12-17T12:55:00|Normal",
+  "prn726444985c41f74c6c59e7a9f6368ab6": {
+    "fingerprint": "AS - BADMINGTON (No room)|2026-12-03T12:00:00|2026-12-03T12:55:00|Normal",
     "summary": "AS - BADMINGTON (No room)",
-    "start": "2026-12-17T12:00:00"
+    "start": "2026-12-03T12:00:00"
   },
-  "29#DXZJuBrV9jrdRtfPsM4hHyA3ITcdDZSHZpnDcu-alHA": {
-    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-17T13:30:00|2026-12-17T14:25:00|Normal",
+  "prnf592e9ae6ff5a949d7e23c1164d9fec5": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-03T13:30:00|2026-12-03T14:25:00|Normal",
     "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
-    "start": "2026-12-17T13:30:00"
+    "start": "2026-12-03T13:30:00"
   },
-  "29#IX0eu1WAAide9_7g__Yezrt7g2M8zbCSJ5Sv26W1YyI": {
-    "fingerprint": "ARTS PLASTIQUES (24A)|2026-12-17T14:25:00|2026-12-17T15:20:00|Normal",
+  "prncd7fd53ee19dd6f38bef3793a7c7a044": {
+    "fingerprint": "ARTS PLASTIQUES (24A)|2026-12-03T14:25:00|2026-12-03T15:20:00|Normal",
     "summary": "ARTS PLASTIQUES (24A)",
-    "start": "2026-12-17T14:25:00"
+    "start": "2026-12-03T14:25:00"
   },
-  "29#C39Q_ljcf9b3f66goXLRqDLBEYF0IQt8ZhaNogVAvQA": {
-    "fingerprint": "SCIENCES VIE & TERRE (21SVT)|2026-12-17T15:35:00|2026-12-17T16:30:00|Normal",
+  "prn3ef9ba8f8269819cba0f7c831e8faeb1": {
+    "fingerprint": "SCIENCES VIE & TERRE (21SVT)|2026-12-03T15:35:00|2026-12-03T16:30:00|Normal",
     "summary": "SCIENCES VIE & TERRE (21SVT)",
-    "start": "2026-12-17T15:35:00"
+    "start": "2026-12-03T15:35:00"
   },
-  "29#Hyk5xKQGBjbjv2aKJEfmK9yfH9CvFa0e2ICTTvrhne0": {
-    "fingerprint": "ED.MUS.GENE.TECHNIQ. (23M)|2026-12-18T08:00:00|2026-12-18T08:55:00|Normal",
+  "prna99eaf1ac473b3ddb88baa758c75906d": {
+    "fingerprint": "ED.MUS.GENE.TECHNIQ. (23M)|2026-12-04T08:00:00|2026-12-04T08:55:00|Normal",
     "summary": "ED.MUS.GENE.TECHNIQ. (23M)",
-    "start": "2026-12-18T08:00:00"
+    "start": "2026-12-04T08:00:00"
   },
-  "29#_aEZdLl0zPndfpHYiCn9uxUZ73nnu9AHb6tIlMwpKFk": {
-    "fingerprint": "TECHNOLOGIE (15T)|2026-12-18T08:55:00|2026-12-18T09:50:00|Normal",
+  "prne7d787f5ea996a4d9c204ae380f47a3c": {
+    "fingerprint": "TECHNOLOGIE (15T)|2026-12-04T08:55:00|2026-12-04T09:50:00|Normal",
     "summary": "TECHNOLOGIE (15T)",
-    "start": "2026-12-18T08:55:00"
+    "start": "2026-12-04T08:55:00"
   },
-  "29#dF_L_Fphw-Y3_j1DaBcr34SFbYAbM3jf1QkKfoaQH4E": {
-    "fingerprint": "MATHEMATIQUES (18)|2026-12-18T10:10:00|2026-12-18T11:05:00|Normal",
+  "prned4e66681b9ed38e0c9823a86be7a28c": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-04T10:10:00|2026-12-04T11:05:00|Normal",
     "summary": "MATHEMATIQUES (18)",
-    "start": "2026-12-18T10:10:00"
+    "start": "2026-12-04T10:10:00"
   },
-  "29#a6ZYU9hC9EsD0c_b0HC83r6JX4IuLFCBxG90-svDbzE": {
-    "fingerprint": "PHYSIQUE-CHIMIE (20PC)|2026-12-18T11:05:00|2026-12-18T12:00:00|Normal",
+  "prn9b550ec3df77739f7989fa6ca8dc58bc": {
+    "fingerprint": "PHYSIQUE-CHIMIE (20PC)|2026-12-04T11:05:00|2026-12-04T12:00:00|Normal",
     "summary": "PHYSIQUE-CHIMIE (20PC)",
-    "start": "2026-12-18T11:05:00"
+    "start": "2026-12-04T11:05:00"
   },
-  "29#fefczOy4KJhM_DzcCKoB-9M6buz6zuft0E9eP0vyqwk": {
-    "fingerprint": "AS - HANDBALL (No room)|2026-12-18T12:30:00|2026-12-18T13:25:00|Normal",
+  "prn9fbe80892a854651476e7b59c64b5db5": {
+    "fingerprint": "AS - HANDBALL (No room)|2026-12-04T12:30:00|2026-12-04T13:25:00|Normal",
     "summary": "AS - HANDBALL (No room)",
-    "start": "2026-12-18T12:30:00"
+    "start": "2026-12-04T12:30:00"
   },
-  "29#H8oDNMU2vG8TGzbTLN5gHqpk28sFdkMhyRhma4S_7Os": {
-    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-18T13:30:00|2026-12-18T14:25:00|Normal",
+  "prn1635c69836a4fa9072849d173b8d6538": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-04T13:30:00|2026-12-04T14:25:00|Normal",
     "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
-    "start": "2026-12-18T13:30:00"
+    "start": "2026-12-04T13:30:00"
   },
-  "29#wXv3eCAkYB-ixClt9w5rqFKM3uVnbaJjkDLzpPdPZQ4": {
-    "fingerprint": "EDUCATION MUSICALE (23M)|2026-12-18T14:25:00|2026-12-18T15:20:00|Normal",
+  "prne782b1e2196b1b1d6c787dacfd7f4a1b": {
+    "fingerprint": "EDUCATION MUSICALE (23M)|2026-12-04T14:25:00|2026-12-04T15:20:00|Normal",
     "summary": "EDUCATION MUSICALE (23M)",
-    "start": "2026-12-18T14:25:00"
+    "start": "2026-12-04T14:25:00"
   },
-  "29#RSoPu0NF9O7gu7ND7q28-ER5F45afbFPzM--xF_WUR4": {
+  "prn57eea9e9e0910576515d99911fd2f233": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-12-07T08:00:00|2026-12-07T08:55:00|Normal",
+    "summary": "ANGLAIS LV1 (04)",
+    "start": "2026-12-07T08:00:00"
+  },
+  "prnd95340fb89cda33bebc792d3981d559d": {
+    "fingerprint": "FRANCAIS (12)|2026-12-07T08:55:00|2026-12-07T09:50:00|Normal",
+    "summary": "FRANCAIS (12)",
+    "start": "2026-12-07T08:55:00"
+  },
+  "prnba8483dba80cddf2ada172edd1454e4c": {
+    "fingerprint": "ALLEMAND LV2 (09)|2026-12-07T10:10:00|2026-12-07T11:05:00|Normal",
+    "summary": "ALLEMAND LV2 (09)",
+    "start": "2026-12-07T10:10:00"
+  },
+  "prn3dbd054b2892d9c2581992e9ea31c2ef": {
     "fingerprint": "REPETITIONS (No room)|2026-12-07T11:05:00|2026-12-07T12:00:00|Exceptionnel",
     "summary": "REPETITIONS (No room)",
     "start": "2026-12-07T11:05:00"
   },
-  "29#BrnIc4LN77qDJTIisJgOMNw4fB_ZU5ud7OGWmBjVEc4": {
+  "prnfcc875774c4180b7b150f7421d78eb67": {
     "fingerprint": "PAEC- CONCERT (Poly)|2026-12-07T12:00:00|2026-12-07T12:45:00|Exceptionnel",
     "summary": "PAEC- CONCERT (Poly)",
     "start": "2026-12-07T12:00:00"
   },
-  "29#jFrxF_6amkqj7ujqoASqL37vGvmDaPerjsFUjZ_cBYQ": {
+  "prn12798044ed238563b7876ff1830e29b9": {
+    "fingerprint": "[CANCELED] PAEC - CHORALE (No room)|2026-12-07T12:30:00|2026-12-07T13:25:00|Cours annul\u00e9",
+    "summary": "[CANCELED] PAEC - CHORALE (No room)",
+    "start": "2026-12-07T12:30:00"
+  },
+  "prn1709f78bc04f45493c7150fa847d215b": {
     "fingerprint": "[CANCELED] HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-07T13:30:00|2026-12-07T14:25:00|Cours annul\u00e9",
     "summary": "[CANCELED] HISTOIRE-GEOGRAPHIE-EMC (09)",
     "start": "2026-12-07T13:30:00"
   },
-  "29#PMy1-WLaYFR8uBtIACPsm4rOqa5l64nP8wJ12iaHMrc": {
+  "prnc0cfe08d42ae9db4bf8573ec490663fd": {
     "fingerprint": "SORTIE PEDAGOGIQUE (No room)|2026-12-07T13:30:00|2026-12-07T16:30:00|Exceptionnel",
     "summary": "SORTIE PEDAGOGIQUE (No room)",
     "start": "2026-12-07T13:30:00"
   },
-  "29#fyS90lWb1GIABb35hxXCTf8hUf9nzwnl793KP2Vk_Jk": {
-    "fingerprint": "SCIENCES VIE & TERRE (21SVT)|2026-12-14T14:25:00|2026-12-14T15:20:00|Normal",
-    "summary": "SCIENCES VIE & TERRE (21SVT)",
-    "start": "2026-12-14T14:25:00"
+  "prne9d531732772008d50fad2625e760585": {
+    "fingerprint": "[CANCELED] SCIENCES VIE & TERRE (21SVT)|2026-12-07T14:25:00|2026-12-07T15:20:00|Cours annul\u00e9",
+    "summary": "[CANCELED] SCIENCES VIE & TERRE (21SVT)",
+    "start": "2026-12-07T14:25:00"
   },
-  "29#Aq39KBBbLslEayDwJ0uw38wXGZJaIQlBhsxcthHYY4M": {
-    "fingerprint": "MATHEMATIQUES (18)|2026-12-14T15:35:00|2026-12-14T16:30:00|Normal",
-    "summary": "MATHEMATIQUES (18)",
-    "start": "2026-12-14T15:35:00"
+  "prn810fbaed94662c6f0c0d2281bfb2a8bd": {
+    "fingerprint": "[CANCELED] MATHEMATIQUES (18)|2026-12-07T15:35:00|2026-12-07T16:30:00|Cours annul\u00e9",
+    "summary": "[CANCELED] MATHEMATIQUES (18)",
+    "start": "2026-12-07T15:35:00"
   },
-  "29#9qRIZVo3NKau0LEaK2tuKyL1ek1wjg58n_jIBlHjojE": {
+  "prne66c41a3c942a87896244c334d8bb0c3": {
+    "fingerprint": "[CANCELED] EDUCATION MUSICALE TECHNIQUE (Poly)|2026-12-07T16:30:00|2026-12-07T17:25:00|Session de conseil",
+    "summary": "[CANCELED] EDUCATION MUSICALE TECHNIQUE (Poly)",
+    "start": "2026-12-07T16:30:00"
+  },
+  "prn8eda1c7711b438d7353940f7de046b82": {
+    "fingerprint": "ED.PHYSIQUE & SPORT. (No room)|2026-12-08T08:00:00|2026-12-08T09:50:00|Normal",
+    "summary": "ED.PHYSIQUE & SPORT. (No room)",
+    "start": "2026-12-08T08:00:00"
+  },
+  "prndaac8961ed7f2eacf813d42d1c5adb5d": {
+    "fingerprint": "[CANCELED] FRANCAIS (12)|2026-12-08T10:10:00|2026-12-08T11:05:00|Prof. absent",
+    "summary": "[CANCELED] FRANCAIS (12)",
+    "start": "2026-12-08T10:10:00"
+  },
+  "prnbcbaf9caf22a8af5cd87b98898f8bb93": {
     "fingerprint": "ALLEMAND LV2 (09)|2026-12-08T11:05:00|2026-12-08T12:00:00|Normal",
     "summary": "ALLEMAND LV2 (09)",
     "start": "2026-12-08T11:05:00"
   },
-  "29#w_Cb5zma48i_arM6DJRdHohNR2zBdk4QejX1BgrjkOA": {
+  "prn98f6fcc9e3f166b15d86a735fdec8417": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-09T08:00:00|2026-12-09T08:55:00|Normal",
+    "summary": "MATHEMATIQUES (18)",
+    "start": "2026-12-09T08:00:00"
+  },
+  "prn173236692a73125a37765442adbd88bb": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-09T08:55:00|2026-12-09T09:50:00|Normal",
+    "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
+    "start": "2026-12-09T08:55:00"
+  },
+  "prnb6aa092f01b7936528f9cb3576232286": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-12-09T10:10:00|2026-12-09T11:05:00|Normal",
+    "summary": "ANGLAIS LV1 (04)",
+    "start": "2026-12-09T10:10:00"
+  },
+  "prn51735fd9661f0ff20f0ac01aac674568": {
+    "fingerprint": "FRANCAIS (12)|2026-12-09T11:05:00|2026-12-09T12:00:00|Normal",
+    "summary": "FRANCAIS (12)",
+    "start": "2026-12-09T11:05:00"
+  },
+  "prn0eb4ea3c17bf157407e63770def12f68": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-10T08:00:00|2026-12-10T08:55:00|Normal",
+    "summary": "MATHEMATIQUES (18)",
+    "start": "2026-12-10T08:00:00"
+  },
+  "prn95d6fb83b168f7f5fef009733e645d21": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-12-10T08:55:00|2026-12-10T09:50:00|Normal",
+    "summary": "ANGLAIS LV1 (04)",
+    "start": "2026-12-10T08:55:00"
+  },
+  "prne8cb3c49c565ed4a28decd74a71b9a1e": {
+    "fingerprint": "ALLEMAND LV2 (09)|2026-12-10T10:10:00|2026-12-10T11:05:00|Normal",
+    "summary": "ALLEMAND LV2 (09)",
+    "start": "2026-12-10T10:10:00"
+  },
+  "prn22a4361d48cb0f11734e81a4ee0444da": {
+    "fingerprint": "FRANCAIS (12)|2026-12-10T11:05:00|2026-12-10T12:00:00|Normal",
+    "summary": "FRANCAIS (12)",
+    "start": "2026-12-10T11:05:00"
+  },
+  "prn27c75d73d2aa7265aca92bbdca6e6ab7": {
+    "fingerprint": "AS - BADMINGTON (No room)|2026-12-10T12:00:00|2026-12-10T12:55:00|Normal",
+    "summary": "AS - BADMINGTON (No room)",
+    "start": "2026-12-10T12:00:00"
+  },
+  "prn562e7bd2eb7bc37dee3e52d1bb3356b9": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-10T13:30:00|2026-12-10T14:25:00|Normal",
+    "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
+    "start": "2026-12-10T13:30:00"
+  },
+  "prn32662259ae987f4d479bc3983ff333e5": {
+    "fingerprint": "ARTS PLASTIQUES (24A)|2026-12-10T14:25:00|2026-12-10T15:20:00|Normal",
+    "summary": "ARTS PLASTIQUES (24A)",
+    "start": "2026-12-10T14:25:00"
+  },
+  "prn4a86a828313f37d51e860353cc250ef1": {
+    "fingerprint": "ED.MUS.GENE.TECHNIQ. (23M)|2026-12-11T08:00:00|2026-12-11T08:55:00|Normal",
+    "summary": "ED.MUS.GENE.TECHNIQ. (23M)",
+    "start": "2026-12-11T08:00:00"
+  },
+  "prn53ddbfec86e09fa76c4ef346cc94c623": {
+    "fingerprint": "TECHNOLOGIE (15T)|2026-12-11T08:55:00|2026-12-11T09:50:00|Normal",
+    "summary": "TECHNOLOGIE (15T)",
+    "start": "2026-12-11T08:55:00"
+  },
+  "prn9a9618008daa07f026f88419af2973ff": {
     "fingerprint": "ED.PHYSIQUE & SPORT. (No room)|2026-12-11T10:10:00|2026-12-11T12:00:00|Normal",
     "summary": "ED.PHYSIQUE & SPORT. (No room)",
     "start": "2026-12-11T10:10:00"
   },
-  "29#G5Yas2-qjgrc-VjqauVPT5gUcDE3RmMmLU3lZ8YAr5I": {
+  "prnf91cc5097a63a1b99f5402a396edec98": {
+    "fingerprint": "AS - HANDBALL (No room)|2026-12-11T12:30:00|2026-12-11T13:25:00|Normal",
+    "summary": "AS - HANDBALL (No room)",
+    "start": "2026-12-11T12:30:00"
+  },
+  "prnf69121c487bb3526b9fac58210ed1f6b": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-11T13:30:00|2026-12-11T14:25:00|Normal",
+    "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
+    "start": "2026-12-11T13:30:00"
+  },
+  "prn1b4a677ebd06019e8dd48ddcba3dec12": {
+    "fingerprint": "EDUCATION MUSICALE (23M)|2026-12-11T14:25:00|2026-12-11T15:20:00|Normal",
+    "summary": "EDUCATION MUSICALE (23M)",
+    "start": "2026-12-11T14:25:00"
+  },
+  "prn701204e1e5616da930408eae4c11050d": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-12-14T08:00:00|2026-12-14T08:55:00|Normal",
+    "summary": "ANGLAIS LV1 (04)",
+    "start": "2026-12-14T08:00:00"
+  },
+  "prn52d20e86bb86885007114b3d20538114": {
+    "fingerprint": "FRANCAIS (12)|2026-12-14T08:55:00|2026-12-14T09:50:00|Normal",
+    "summary": "FRANCAIS (12)",
+    "start": "2026-12-14T08:55:00"
+  },
+  "prn24914ad4f906987351f5af8b915afce4": {
+    "fingerprint": "ALLEMAND LV2 (09)|2026-12-14T10:10:00|2026-12-14T11:05:00|Normal",
+    "summary": "ALLEMAND LV2 (09)",
+    "start": "2026-12-14T10:10:00"
+  },
+  "prn6664c845266b5e92abcb80d0d48a4bc8": {
+    "fingerprint": "PHYSIQUE-CHIMIE (20PC)|2026-12-14T11:05:00|2026-12-14T12:00:00|Normal",
+    "summary": "PHYSIQUE-CHIMIE (20PC)",
+    "start": "2026-12-14T11:05:00"
+  },
+  "prnd9a076a4fb01faf95f24adb0a6c0430b": {
+    "fingerprint": "[CANCELED] PAEC - CHORALE (No room)|2026-12-14T12:30:00|2026-12-14T13:25:00|Prof. absent",
+    "summary": "[CANCELED] PAEC - CHORALE (No room)",
+    "start": "2026-12-14T12:30:00"
+  },
+  "prna2a7eb5b606d2bf4c874b53dc78d81c2": {
     "fingerprint": "TECHNOLOGIE (15T)|2026-12-14T13:30:00|2026-12-14T14:25:00|Normal",
     "summary": "TECHNOLOGIE (15T)",
     "start": "2026-12-14T13:30:00"
+  },
+  "prne90ed269eb42a9a0e22f335444d4d38e": {
+    "fingerprint": "SCIENCES VIE & TERRE (21SVT)|2026-12-14T14:25:00|2026-12-14T15:20:00|Normal",
+    "summary": "SCIENCES VIE & TERRE (21SVT)",
+    "start": "2026-12-14T14:25:00"
+  },
+  "prn3dd4fcfa19c9e9778f3fa2227b96f725": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-14T15:35:00|2026-12-14T16:30:00|Normal",
+    "summary": "MATHEMATIQUES (18)",
+    "start": "2026-12-14T15:35:00"
+  },
+  "prn1ff30e304780eb55c64e98c117a53f85": {
+    "fingerprint": "[CANCELED] EDUCATION MUSICALE TECHNIQUE (Poly)|2026-12-14T16:30:00|2026-12-14T17:25:00|Prof. absent",
+    "summary": "[CANCELED] EDUCATION MUSICALE TECHNIQUE (Poly)",
+    "start": "2026-12-14T16:30:00"
+  },
+  "prn68078d11800897da549d9f5426946c8a": {
+    "fingerprint": "ED.PHYSIQUE & SPORT. (No room)|2026-12-15T08:00:00|2026-12-15T09:50:00|Normal",
+    "summary": "ED.PHYSIQUE & SPORT. (No room)",
+    "start": "2026-12-15T08:00:00"
+  },
+  "prnd180c173417ad932efe1222e6b6c7658": {
+    "fingerprint": "FRANCAIS (12)|2026-12-15T10:10:00|2026-12-15T11:05:00|Normal",
+    "summary": "FRANCAIS (12)",
+    "start": "2026-12-15T10:10:00"
+  },
+  "prn6da88945e77f93923c8a7368b7a83878": {
+    "fingerprint": "ACCOMP.CHOIX ORIENT. (18)|2026-12-15T11:05:00|2026-12-15T12:00:00|Normal",
+    "summary": "ACCOMP.CHOIX ORIENT. (18)",
+    "start": "2026-12-15T11:05:00"
+  },
+  "prnf7594fad9510025a69f324c99d1da0bd": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-16T08:00:00|2026-12-16T08:55:00|Normal",
+    "summary": "MATHEMATIQUES (18)",
+    "start": "2026-12-16T08:00:00"
+  },
+  "prnf10734d0a83e7fb32e29d1b0d36ff0e9": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-16T08:55:00|2026-12-16T09:50:00|Normal",
+    "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
+    "start": "2026-12-16T08:55:00"
+  },
+  "prn97873f9a7844a167a1e93f5ba6345079": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-12-16T10:10:00|2026-12-16T11:05:00|Normal",
+    "summary": "ANGLAIS LV1 (04)",
+    "start": "2026-12-16T10:10:00"
+  },
+  "prn5cbe8b45fcf6f516ac4c8aca0d6c094c": {
+    "fingerprint": "FRANCAIS (12)|2026-12-16T11:05:00|2026-12-16T12:00:00|Normal",
+    "summary": "FRANCAIS (12)",
+    "start": "2026-12-16T11:05:00"
+  },
+  "prn26579072c5d1e825bf0a6c83d63d5b66": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-17T08:00:00|2026-12-17T08:55:00|Normal",
+    "summary": "MATHEMATIQUES (18)",
+    "start": "2026-12-17T08:00:00"
+  },
+  "prn90ea2418c122b1c2b8c3f6c76f4c1249": {
+    "fingerprint": "ANGLAIS LV1 (04)|2026-12-17T08:55:00|2026-12-17T09:50:00|Normal",
+    "summary": "ANGLAIS LV1 (04)",
+    "start": "2026-12-17T08:55:00"
+  },
+  "prn8342b044857301f06219aff79d36e98d": {
+    "fingerprint": "ALLEMAND LV2 (09)|2026-12-17T10:10:00|2026-12-17T11:05:00|Normal",
+    "summary": "ALLEMAND LV2 (09)",
+    "start": "2026-12-17T10:10:00"
+  },
+  "prn269c80f6b4d5cd29dce7086e4ddaa6f4": {
+    "fingerprint": "FRANCAIS (12)|2026-12-17T11:05:00|2026-12-17T12:00:00|Normal",
+    "summary": "FRANCAIS (12)",
+    "start": "2026-12-17T11:05:00"
+  },
+  "prn42b7edc3e087f06935599900a92cbd9e": {
+    "fingerprint": "AS - BADMINGTON (No room)|2026-12-17T12:00:00|2026-12-17T12:55:00|Normal",
+    "summary": "AS - BADMINGTON (No room)",
+    "start": "2026-12-17T12:00:00"
+  },
+  "prnc2f4e8ccbbf95c4a202d61f96f5877fc": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-17T13:30:00|2026-12-17T14:25:00|Normal",
+    "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
+    "start": "2026-12-17T13:30:00"
+  },
+  "prnc529152c7a8e2e4d84afffe66ce51cee": {
+    "fingerprint": "ARTS PLASTIQUES (24A)|2026-12-17T14:25:00|2026-12-17T15:20:00|Normal",
+    "summary": "ARTS PLASTIQUES (24A)",
+    "start": "2026-12-17T14:25:00"
+  },
+  "prnba4adbc89a174dd1eb3cac1fdb83d8be": {
+    "fingerprint": "SCIENCES VIE & TERRE (21SVT)|2026-12-17T15:35:00|2026-12-17T16:30:00|Normal",
+    "summary": "SCIENCES VIE & TERRE (21SVT)",
+    "start": "2026-12-17T15:35:00"
+  },
+  "prn0e3a823d9e7039677b22297418b22c0a": {
+    "fingerprint": "ED.MUS.GENE.TECHNIQ. (23M)|2026-12-18T08:00:00|2026-12-18T08:55:00|Normal",
+    "summary": "ED.MUS.GENE.TECHNIQ. (23M)",
+    "start": "2026-12-18T08:00:00"
+  },
+  "prn4dd3058633a1ff75e47134283b171b07": {
+    "fingerprint": "TECHNOLOGIE (15T)|2026-12-18T08:55:00|2026-12-18T09:50:00|Normal",
+    "summary": "TECHNOLOGIE (15T)",
+    "start": "2026-12-18T08:55:00"
+  },
+  "prnb66f6bcaf6b4e896ece5a574b43f0266": {
+    "fingerprint": "MATHEMATIQUES (18)|2026-12-18T10:10:00|2026-12-18T11:05:00|Normal",
+    "summary": "MATHEMATIQUES (18)",
+    "start": "2026-12-18T10:10:00"
+  },
+  "prn00eb7989b0f84e314b8cdb45b728c054": {
+    "fingerprint": "PHYSIQUE-CHIMIE (20PC)|2026-12-18T11:05:00|2026-12-18T12:00:00|Normal",
+    "summary": "PHYSIQUE-CHIMIE (20PC)",
+    "start": "2026-12-18T11:05:00"
+  },
+  "prne1ce70a5b9214fb130bf197192b88761": {
+    "fingerprint": "AS - HANDBALL (No room)|2026-12-18T12:30:00|2026-12-18T13:25:00|Normal",
+    "summary": "AS - HANDBALL (No room)",
+    "start": "2026-12-18T12:30:00"
+  },
+  "prn67452d6d5c22a01e359a2281ae2c4073": {
+    "fingerprint": "HISTOIRE-GEOGRAPHIE-EMC (09)|2026-12-18T13:30:00|2026-12-18T14:25:00|Normal",
+    "summary": "HISTOIRE-GEOGRAPHIE-EMC (09)",
+    "start": "2026-12-18T13:30:00"
+  },
+  "prn2e2766d87d7d9f04a4f4cf2d31ebb360": {
+    "fingerprint": "EDUCATION MUSICALE (23M)|2026-12-18T14:25:00|2026-12-18T15:20:00|Normal",
+    "summary": "EDUCATION MUSICALE (23M)",
+    "start": "2026-12-18T14:25:00"
   }
 }
