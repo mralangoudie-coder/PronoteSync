@@ -90,14 +90,38 @@ def get_calendar_service():
     return build("calendar", "v3", credentials=creds)
 
 
+def extract_lesson_title(lesson) -> str:
+    """Extracts the best display title across standard subjects and special Pronote blocks."""
+    subj = (lesson.subject.name if lesson.subject else "").strip()
+    group = (getattr(lesson, "group_name", None) or "").strip()
+    memo = (getattr(lesson, "memo", None) or "").strip()
+    status = (lesson.status or "").strip()
+
+    if subj and status and status.lower() not in ("normal", "cours annulé", "prof. absent"):
+        if status.lower() not in subj.lower():
+            return f"{subj} - {status}"
+    if subj:
+        return subj
+    if group and status:
+        return f"{group} - {status}" if status.lower() not in group.lower() else group
+    if group:
+        return group
+    if memo:
+        return memo
+    if status:
+        return status
+    return "Événement Pronote"
+
+
 def make_stable_key(lesson) -> str:
-    """Builds a deterministic key from start time, end time, and subject (never volatile lesson.id)."""
-    subject = (lesson.subject.name if lesson.subject else "Unknown Subject").strip().upper()
-    return f"{lesson.start.isoformat()}|{lesson.end.isoformat()}|{subject}"
+    """Builds a deterministic key from start, end, title, and status (never volatile lesson.id)."""
+    title = extract_lesson_title(lesson).upper()
+    status = (lesson.status or "").strip().upper()
+    return f"{lesson.start.isoformat()}|{lesson.end.isoformat()}|{title}|{status}"
 
 
 def make_gcal_id(stable_key: str) -> str:
-    """Produces a deterministic Google Calendar ID (lowercase hex 0-9a-f is valid in GCal 0-9a-v)."""
+    """Produces a deterministic Google Calendar ID."""
     digest = hashlib.md5(stable_key.encode("utf-8")).hexdigest()
     return f"prn{digest}"
 
@@ -143,11 +167,7 @@ def upsert_event(cal_service, calendar_id: str, event_body: dict, exists_in_gcal
 
 
 def deduplicate_lessons(lessons):
-    """
-    Merges duplicate Pronote entries for the same (start, end, subject):
-    - If one entry is active and another is [CANCELED] for the exact same subject/slot, keep active.
-    - Otherwise keep the first entry so every unique class slot is preserved.
-    """
+    """Merges exact duplicates while preserving distinct special events in the same slot."""
     by_key = {}
     for lesson in lessons:
         key = make_stable_key(lesson)
@@ -227,6 +247,19 @@ def sync():
         tag = " <-- TODAY" if d == today else (" <-- TOMORROW" if d == tomorrow else "")
         print(f"  {d.strftime('%a %d %b')}: {by_day[d]} lessons{tag}", flush=True)
 
+    # Print detailed breakdown for tomorrow so special events like Session de conseil are visible
+    print(f"--- Detailed items for TOMORROW ({tomorrow}) ---", flush=True)
+    for l in sorted([x for x in raw_lessons if x.start.date() == tomorrow], key=lambda x: x.start):
+        print(
+            f"  {l.start.strftime('%H:%M')}-{l.end.strftime('%H:%M')} | "
+            f"subject={l.subject.name if l.subject else None!r} | "
+            f"status={l.status!r} | "
+            f"group={getattr(l, 'group_name', None)!r} | "
+            f"memo={getattr(l, 'memo', None)!r} | "
+            f"room={l.classroom!r} | canceled={l.canceled}",
+            flush=True,
+        )
+
     old_state = {}
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE, "r") as f:
@@ -251,15 +284,16 @@ def sync():
         gcal_id = make_gcal_id(stable_key)
         valid_gcal_ids.add(gcal_id)
 
-        subject = lesson.subject.name if lesson.subject else "Unknown Subject"
+        title = extract_lesson_title(lesson)
         room = lesson.classroom or "No room"
         status = lesson.status or ("Canceled" if lesson.canceled else "Normal")
+        memo = (getattr(lesson, "memo", None) or "").strip()
         start_iso = lesson.start.isoformat()
         end_iso = lesson.end.isoformat()
 
         prefix = "[CANCELED] " if lesson.canceled else ""
-        summary = f"{prefix}{subject} ({room})"
-        fingerprint = f"{summary}|{start_iso}|{end_iso}|{status}"
+        summary = f"{prefix}{title} ({room})"
+        fingerprint = f"{summary}|{start_iso}|{end_iso}|{status}|{memo}"
 
         new_state[gcal_id] = {
             "fingerprint": fingerprint,
@@ -278,12 +312,21 @@ def sync():
         elif is_changed_in_state:
             changes.append(f"Updated: {summary} ({when}) - {status}")
 
+        desc_lines = [
+            f"Teacher: {lesson.teacher_name or 'N/A'}",
+            f"Status: {status}",
+        ]
+        if memo:
+            desc_lines.append(f"Note: {memo}")
+        description = "\n".join(desc_lines)
+
         existing_ev = gcal_events.get(gcal_id)
-        expected_color = "11" if lesson.canceled else "9"
+        expected_color = "11" if lesson.canceled else ("5" if "conseil" in status.lower() else "9")
         needs_gcal_write = (
             existing_ev is None
             or existing_ev.get("summary") != summary
             or existing_ev.get("location", "") != room
+            or existing_ev.get("description", "") != description
             or existing_ev.get("colorId") != expected_color
             or existing_ev.get("start", {}).get("dateTime") != start_iso
             or existing_ev.get("end", {}).get("dateTime") != end_iso
@@ -294,7 +337,7 @@ def sync():
                 "id": gcal_id,
                 "summary": summary,
                 "location": room,
-                "description": f"Teacher: {lesson.teacher_name or 'N/A'}\nStatus: {status}",
+                "description": description,
                 "start": {"dateTime": start_iso, "timeZone": "Europe/Paris"},
                 "end": {"dateTime": end_iso, "timeZone": "Europe/Paris"},
                 "colorId": expected_color,
@@ -303,7 +346,6 @@ def sync():
             writes += 1
             time.sleep(0.25)
 
-    # Clean up old volatile-ID events (which are longer than 35 chars; MD5 IDs are always 35 chars)
     deleted_orphans = 0
     for ev_id in gcal_events:
         if ev_id not in valid_gcal_ids:
@@ -326,7 +368,7 @@ def sync():
         json.dump(new_state, f, indent=2)
 
     print(
-        f"Calendar writes (inserted/restored): {writes} | Old volatile orphans removed: {deleted_orphans}",
+        f"Calendar writes (inserted/restored): {writes} | Orphans removed: {deleted_orphans}",
         flush=True,
     )
     if changes:
