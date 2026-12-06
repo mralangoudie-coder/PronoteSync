@@ -8,7 +8,7 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 
 # --- CONFIGURATION (Loaded from Environment Variables or Defaults) ---
-PRONOTE_URL = "https://0920877d.index-education.net/pronote/parent.html?identifiant=aSFPDPhS6eUKg8y4"
+PRONOTE_URL = "https://0920877d.index-education.net/pronote/parent.html"
 PRONOTE_USER = os.environ.get("PRONOTE_USER", "YOUR_PRONOTE_USERNAME")
 PRONOTE_PASS = os.environ.get("PRONOTE_PASS", "YOUR_PRONOTE_PASSWORD")
 CALENDAR_ID = os.environ.get("CALENDAR_ID", "YOUR_CALENDAR_ID@group.calendar.google.com")
