@@ -2,18 +2,21 @@ import datetime
 import json
 import os
 import re
+import sys
 import requests
 import pronotepy
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 
+print("--- Starting Pronote Sync ---", flush=True)
+
 # --- CONFIGURATION ---
 PRONOTE_URL = "https://0920877d.index-education.net/pronote/parent.html"
-PRONOTE_USER = os.environ.get("PRONOTE_USER", "YOUR_ENT_USERNAME")
-PRONOTE_PASS = os.environ.get("PRONOTE_PASS", "YOUR_ENT_PASSWORD")
-CALENDAR_ID = os.environ.get("CALENDAR_ID", "YOUR_CALENDAR_ID@group.calendar.google.com")
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "pronote-alerts-change-me-991")
+PRONOTE_USER = os.environ.get("PRONOTE_USER", "")
+PRONOTE_PASS = os.environ.get("PRONOTE_PASS", "")
+CALENDAR_ID = os.environ.get("CALENDAR_ID", "")
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
 
 GOOGLE_TOKEN_FILE = "google_token.json"
 STATE_FILE = "schedule_state.json"
@@ -22,15 +25,15 @@ DAYS_AHEAD = 14
 
 def enc_hauts_de_seine_login(username: str, password: str) -> requests.cookies.RequestsCookieJar:
     """Custom ENT handler for Mon Collège Hauts-de-Seine (Keycloak CAS)."""
+    print("Connecting to Pronote / ENT...", flush=True)
     session = requests.Session()
     session.headers.update({
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
     })
 
-    # 1. Hit Pronote to be redirected to enc.hauts-de-seine.fr CAS login
     resp = session.get(PRONOTE_URL, timeout=15)
+    print(f"Redirected to: {resp.url}", flush=True)
 
-    # 2. Extract the Keycloak form action URL from the login HTML
     match = re.search(r'<form[^>]+id="kc-form-login"[^>]+action="([^"]+)"', resp.text)
     if not match:
         match = re.search(r'<form[^>]+action="([^"]+)"', resp.text)
@@ -38,18 +41,17 @@ def enc_hauts_de_seine_login(username: str, password: str) -> requests.cookies.R
         raise RuntimeError(f"Could not find login form on {resp.url}")
 
     login_action = match.group(1).replace("&amp;", "&")
-
-    # 3. Submit ENT username and password
     login_resp = session.post(
         login_action,
         data={"username": username, "password": password, "credentialId": ""},
         timeout=15,
     )
+    print(f"Post-login URL: {login_resp.url}", flush=True)
 
     if "index-education.net" not in login_resp.url:
         raise RuntimeError(
             f"ENT login failed (stayed on {login_resp.url}). "
-            "Verify PRONOTE_USER and PRONOTE_PASS are your Mon Collège Hauts-de-Seine credentials."
+            "Check PRONOTE_USER and PRONOTE_PASS secrets."
         )
 
     return session.cookies
@@ -57,6 +59,8 @@ def enc_hauts_de_seine_login(username: str, password: str) -> requests.cookies.R
 
 def send_phone_alert(title: str, message: str):
     """Sends an instant push notification to your phone via ntfy.sh."""
+    if not NTFY_TOPIC:
+        return
     requests.post(
         f"https://ntfy.sh/{NTFY_TOPIC}",
         data=message.encode("utf-8"),
@@ -71,6 +75,8 @@ def send_phone_alert(title: str, message: str):
 
 def get_calendar_service():
     """Authenticates with Google Calendar and refreshes expired tokens automatically."""
+    if not os.path.exists(GOOGLE_TOKEN_FILE):
+        raise FileNotFoundError("google_token.json is missing from the repository root.")
     creds = Credentials.from_authorized_user_file(
         GOOGLE_TOKEN_FILE, ["https://www.googleapis.com/auth/calendar"]
     )
@@ -82,7 +88,11 @@ def get_calendar_service():
 
 
 def sync():
-    # 1. Connect to Pronote via custom Mon Collège Hauts-de-Seine handler
+    if not PRONOTE_USER or not PRONOTE_PASS:
+        raise RuntimeError("PRONOTE_USER or PRONOTE_PASS secret is empty.")
+    if not CALENDAR_ID:
+        raise RuntimeError("CALENDAR_ID secret is empty.")
+
     client = pronotepy.ParentClient(
         PRONOTE_URL,
         username=PRONOTE_USER,
@@ -92,15 +102,16 @@ def sync():
     if not client.logged_in:
         raise RuntimeError("Failed to log into Pronote after ENT redirect.")
 
+    print(f"Children found on account: {[c.name for c in client.children]}", flush=True)
     child = client.children[0]
     client.set_child(child)
-    print(f"Logged in successfully. Syncing timetable for: {child.name}", flush=True)
+    print(f"Syncing timetable for: {child.name}", flush=True)
 
     today = datetime.date.today()
     end_date = today + datetime.timedelta(days=DAYS_AHEAD)
     lessons = client.lessons(today, end_date)
+    print(f"Fetched {len(lessons)} lessons between {today} and {end_date}.", flush=True)
 
-    # 2. Load previous schedule snapshot
     old_state = {}
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE, "r") as f:
@@ -110,7 +121,6 @@ def sync():
     changes = []
     cal_service = get_calendar_service()
 
-    # 3. Process lessons & update Google Calendar
     for lesson in lessons:
         lesson_id = str(lesson.id)
         subject = lesson.subject.name if lesson.subject else "Unknown Subject"
@@ -123,4 +133,49 @@ def sync():
         summary = f"{prefix}{subject} ({room})"
         fingerprint = f"{summary}|{start_iso}|{end_iso}|{status}"
 
-        new_state
+        new_state[lesson_id] = {
+            "fingerprint": fingerprint,
+            "summary": summary,
+            "start": start_iso,
+        }
+
+        when = lesson.start.strftime("%a %d %b %H:%M")
+        if lesson_id not in old_state:
+            if old_state:
+                changes.append(f"Added: {summary} ({when})")
+        elif old_state[lesson_id]["fingerprint"] != fingerprint:
+            changes.append(f"Updated: {summary} ({when}) - {status}")
+
+        clean_id = "prn" + "".join(c for c in lesson_id.lower() if c in "0123456789abcdefghijklmnopqrstuv")
+        event_body = {
+            "id": clean_id[:1024],
+            "summary": summary,
+            "location": room,
+            "description": f"Teacher: {lesson.teacher_name or 'N/A'}\nStatus: {status}",
+            "start": {"dateTime": start_iso, "timeZone": "Europe/Paris"},
+            "end": {"dateTime": end_iso, "timeZone": "Europe/Paris"},
+            "colorId": "11" if lesson.canceled else "9",
+        }
+
+        try:
+            cal_service.events().update(
+                calendarId=CALENDAR_ID, eventId=event_body["id"], body=event_body
+            ).execute()
+        except Exception:
+            cal_service.events().insert(calendarId=CALENDAR_ID, body=event_body).execute()
+
+    with open(STATE_FILE, "w") as f:
+        json.dump(new_state, f, indent=2)
+
+    if changes:
+        body = "\n".join(changes[:6])
+        if len(changes) > 6:
+            body += f"\n...and {len(changes) - 6} more changes."
+        send_phone_alert(f"Pronote Update - {child.name}", body)
+        print("Sent alert:\n", body, flush=True)
+    else:
+        print(f"Sync complete ({len(lessons)} lessons synced). No changes detected.", flush=True)
+
+
+if __name__ == "__main__":
+    sync()
