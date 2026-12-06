@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+from zoneinfo import ZoneInfo
 import requests
 import pronotepy
 from google.oauth2.credentials import Credentials
@@ -20,6 +21,7 @@ NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
 
 GOOGLE_TOKEN_FILE = "google_token.json"
 STATE_FILE = "schedule_state.json"
+PARIS_TZ = ZoneInfo("Europe/Paris")
 DAYS_AHEAD = 21
 
 
@@ -110,18 +112,23 @@ def sync():
     client.set_child(child)
     print(f"Syncing timetable for: {child.name}", flush=True)
 
-    today = datetime.date.today()
+    # Always use Paris local date and start from Monday of the current week
+    today = datetime.datetime.now(PARIS_TZ).date()
+    tomorrow = today + datetime.timedelta(days=1)
+    week_start = today - datetime.timedelta(days=today.weekday())
     end_date = today + datetime.timedelta(days=DAYS_AHEAD)
-    lessons = client.lessons(today, end_date)
-    print(f"Fetched {len(lessons)} lessons between {today} and {end_date}.", flush=True)
 
-    # Log count per ISO week so empty/holiday weeks are obvious
-    by_week = {}
+    lessons = client.lessons(week_start, end_date)
+    print(f"Fetched {len(lessons)} lessons from {week_start} to {end_date}.", flush=True)
+
+    # Log daily breakdown so today, tomorrow, and current week are immediately visible
+    by_day = {}
     for l in lessons:
-        wk = l.start.strftime("%Y-W%V (week of %d %b)")
-        by_week[wk] = by_week.get(wk, 0) + 1
-    for wk, count in sorted(by_week.items()):
-        print(f"  {wk}: {count} lessons", flush=True)
+        d = l.start.date()
+        by_day[d] = by_day.get(d, 0) + 1
+    for d in sorted(by_day):
+        tag = " <-- TODAY" if d == today else (" <-- TOMORROW" if d == tomorrow else "")
+        print(f"  {d.strftime('%a %d %b')}: {by_day[d]} lessons{tag}", flush=True)
 
     old_state = {}
     if os.path.exists(STATE_FILE):
@@ -178,9 +185,9 @@ def sync():
 
         time.sleep(0.15)  # Prevent Google Calendar API burst rate limits
 
-    # Remove future lessons that disappeared from Pronote (e.g., rescheduled classes)
+    # Remove lessons in the synced range that disappeared from Pronote (e.g., rescheduled classes)
     for old_id, old_info in old_state.items():
-        if old_id not in new_state and old_info["start"][:10] >= today.isoformat():
+        if old_id not in new_state and old_info["start"][:10] >= week_start.isoformat():
             changes.append(f"Removed: {old_info['summary']} ({old_info['start'][:16]})")
             try:
                 cal_service.events().delete(
