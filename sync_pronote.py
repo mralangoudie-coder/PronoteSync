@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -89,9 +90,16 @@ def get_calendar_service():
     return build("calendar", "v3", credentials=creds)
 
 
-def make_gcal_id(lesson_id: str) -> str:
-    clean = "".join(c for c in lesson_id.lower() if c in "0123456789abcdefghijklmnopqrstuv")
-    return f"prn{clean}"[:1024]
+def make_stable_key(lesson) -> str:
+    """Builds a deterministic key from start time, end time, and subject (never volatile lesson.id)."""
+    subject = (lesson.subject.name if lesson.subject else "Unknown Subject").strip().upper()
+    return f"{lesson.start.isoformat()}|{lesson.end.isoformat()}|{subject}"
+
+
+def make_gcal_id(stable_key: str) -> str:
+    """Produces a deterministic Google Calendar ID (lowercase hex 0-9a-f is valid in GCal 0-9a-v)."""
+    digest = hashlib.md5(stable_key.encode("utf-8")).hexdigest()
+    return f"prn{digest}"
 
 
 def call_with_retry(fn):
@@ -136,30 +144,20 @@ def upsert_event(cal_service, calendar_id: str, event_body: dict, exists_in_gcal
 
 def deduplicate_lessons(lessons):
     """
-    Removes only exact duplicates (same start, end, subject, room, and canceled state),
-    and hides a [CANCELED] entry only if an identical subject has an active replacement
-    in the exact same time slot.
+    Merges duplicate Pronote entries for the same (start, end, subject):
+    - If one entry is active and another is [CANCELED] for the exact same subject/slot, keep active.
+    - Otherwise keep the first entry so every unique class slot is preserved.
     """
-    by_slot = {}
+    by_key = {}
     for lesson in lessons:
-        slot_key = (lesson.start.isoformat(), lesson.end.isoformat())
-        by_slot.setdefault(slot_key, []).append(lesson)
+        key = make_stable_key(lesson)
+        by_key.setdefault(key, []).append(lesson)
 
     cleaned = []
-    for _, slot_lessons in sorted(by_slot.items()):
-        active_subjects = {
-            (l.subject.name if l.subject else "") for l in slot_lessons if not l.canceled
-        }
-        seen = set()
-        for l in slot_lessons:
-            subj = l.subject.name if l.subject else "Unknown Subject"
-            if l.canceled and subj in active_subjects:
-                continue
-            sig = (subj, l.classroom or "", l.start.isoformat(), l.end.isoformat(), l.canceled)
-            if sig in seen:
-                continue
-            seen.add(sig)
-            cleaned.append(l)
+    for key in sorted(by_key):
+        group = by_key[key]
+        active = [l for l in group if not l.canceled]
+        cleaned.append(active[0] if active else group[0])
 
     return cleaned
 
@@ -216,7 +214,7 @@ def sync():
     raw_lessons = client.lessons(week_start, end_date)
     lessons = deduplicate_lessons(raw_lessons)
     print(
-        f"Fetched {len(raw_lessons)} raw lessons -> {len(lessons)} lessons "
+        f"Fetched {len(raw_lessons)} raw lessons -> {len(lessons)} unique lessons "
         f"from {week_start} to {end_date}.",
         flush=True,
     )
@@ -240,7 +238,6 @@ def sync():
         end_date + datetime.timedelta(days=1), datetime.time.min, tzinfo=PARIS_TZ
     ).isoformat()
 
-    # Check what is ACTUALLY on Google Calendar right now so missing events self-heal
     gcal_events = fetch_existing_gcal_events(cal_service, CALENDAR_ID, time_min, time_max)
     print(f"Found {len(gcal_events)} existing Pronote events on Google Calendar.", flush=True)
 
@@ -250,8 +247,8 @@ def sync():
     writes = 0
 
     for lesson in lessons:
-        lesson_id = str(lesson.id)
-        gcal_id = make_gcal_id(lesson_id)
+        stable_key = make_stable_key(lesson)
+        gcal_id = make_gcal_id(stable_key)
         valid_gcal_ids.add(gcal_id)
 
         subject = lesson.subject.name if lesson.subject else "Unknown Subject"
@@ -264,16 +261,16 @@ def sync():
         summary = f"{prefix}{subject} ({room})"
         fingerprint = f"{summary}|{start_iso}|{end_iso}|{status}"
 
-        new_state[lesson_id] = {
+        new_state[gcal_id] = {
             "fingerprint": fingerprint,
             "summary": summary,
             "start": start_iso,
         }
 
         when = lesson.start.strftime("%a %d %b %H:%M")
-        is_new_in_state = lesson_id not in old_state
+        is_new_in_state = gcal_id not in old_state
         is_changed_in_state = (not is_new_in_state) and (
-            old_state[lesson_id]["fingerprint"] != fingerprint
+            old_state[gcal_id]["fingerprint"] != fingerprint
         )
 
         if is_new_in_state and old_state:
@@ -281,7 +278,6 @@ def sync():
         elif is_changed_in_state:
             changes.append(f"Updated: {summary} ({when}) - {status}")
 
-        # Verify against actual Google Calendar content, not just schedule_state.json
         existing_ev = gcal_events.get(gcal_id)
         expected_color = "11" if lesson.canceled else "9"
         needs_gcal_write = (
@@ -307,7 +303,7 @@ def sync():
             writes += 1
             time.sleep(0.25)
 
-    # Delete orphaned prn* events on Google Calendar that are no longer in Pronote
+    # Clean up old volatile-ID events (which are longer than 35 chars; MD5 IDs are always 35 chars)
     deleted_orphans = 0
     for ev_id in gcal_events:
         if ev_id not in valid_gcal_ids:
@@ -330,7 +326,7 @@ def sync():
         json.dump(new_state, f, indent=2)
 
     print(
-        f"Calendar writes (inserted/restored): {writes} | Orphans removed: {deleted_orphans}",
+        f"Calendar writes (inserted/restored): {writes} | Old volatile orphans removed: {deleted_orphans}",
         flush=True,
     )
     if changes:
