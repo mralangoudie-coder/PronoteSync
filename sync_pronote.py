@@ -101,7 +101,7 @@ def upsert_event_with_retry(cal_service, calendar_id: str, event_body: dict):
             try:
                 cal_service.events().insert(calendarId=calendar_id, body=event_body).execute()
             except HttpError as err:
-                if err.resp.status == 409:  # Event ID already exists -> update it
+                if err.resp.status == 409:
                     cal_service.events().update(
                         calendarId=calendar_id, eventId=event_body["id"], body=event_body
                     ).execute()
@@ -115,6 +115,36 @@ def upsert_event_with_retry(cal_service, calendar_id: str, event_body: dict):
                 time.sleep(wait)
             else:
                 raise
+
+
+def deduplicate_lessons(lessons):
+    """
+    Removes duplicate Pronote entries in the same time slot:
+    - If an identical (start, end, subject) appears twice, keep one.
+    - If a slot has both an active replacement lesson and a [CANCELED] lesson,
+      drop the canceled duplicate so the calendar stays clean.
+    """
+    by_slot = {}
+    for lesson in lessons:
+        slot_key = (lesson.start.isoformat(), lesson.end.isoformat())
+        by_slot.setdefault(slot_key, []).append(lesson)
+
+    cleaned = []
+    for slot_key, slot_lessons in sorted(by_slot.items()):
+        has_active = any(not l.canceled for l in slot_lessons)
+        seen_signatures = set()
+        for l in slot_lessons:
+            # Hide canceled entry if an active replacement exists in the exact same slot
+            if has_active and l.canceled:
+                continue
+            subj = l.subject.name if l.subject else "Unknown Subject"
+            sig = (subj, l.classroom or "", l.canceled)
+            if sig in seen_signatures:
+                continue
+            seen_signatures.add(sig)
+            cleaned.append(l)
+
+    return cleaned
 
 
 def sync():
@@ -141,8 +171,13 @@ def sync():
     week_start = today - datetime.timedelta(days=today.weekday())
     end_date = today + datetime.timedelta(days=DAYS_AHEAD)
 
-    lessons = client.lessons(week_start, end_date)
-    print(f"Fetched {len(lessons)} lessons from {week_start} to {end_date}.", flush=True)
+    raw_lessons = client.lessons(week_start, end_date)
+    lessons = deduplicate_lessons(raw_lessons)
+    print(
+        f"Fetched {len(raw_lessons)} raw lessons -> {len(lessons)} unique lessons "
+        f"from {week_start} to {end_date}.",
+        flush=True,
+    )
 
     by_day = {}
     for l in lessons:
@@ -158,12 +193,16 @@ def sync():
             old_state = json.load(f)
 
     new_state = {}
+    valid_gcal_ids = set()
     changes = []
     cal_service = get_calendar_service()
     writes = 0
 
     for lesson in lessons:
         lesson_id = str(lesson.id)
+        gcal_id = make_gcal_id(lesson_id)
+        valid_gcal_ids.add(gcal_id)
+
         subject = lesson.subject.name if lesson.subject else "Unknown Subject"
         room = lesson.classroom or "No room"
         status = lesson.status or ("Canceled" if lesson.canceled else "Normal")
@@ -189,10 +228,9 @@ def sync():
         elif is_changed:
             changes.append(f"Updated: {summary} ({when}) - {status}")
 
-        # Only call Google Calendar API if this lesson is new or changed
         if is_new or is_changed:
             event_body = {
-                "id": make_gcal_id(lesson_id),
+                "id": gcal_id,
                 "summary": summary,
                 "location": room,
                 "description": f"Teacher: {lesson.teacher_name or 'N/A'}\nStatus: {status}",
@@ -204,22 +242,43 @@ def sync():
             writes += 1
             time.sleep(0.35)
 
-    # Remove lessons in the synced range that disappeared from Pronote
-    for old_id, old_info in old_state.items():
-        if old_id not in new_state and old_info["start"][:10] >= week_start.isoformat():
-            changes.append(f"Removed: {old_info['summary']} ({old_info['start'][:16]})")
+    # Sweep Google Calendar in the synced window for any orphaned/duplicate prn* events
+    time_min = datetime.datetime.combine(week_start, datetime.time.min, tzinfo=PARIS_TZ).isoformat()
+    time_max = datetime.datetime.combine(
+        end_date + datetime.timedelta(days=1), datetime.time.min, tzinfo=PARIS_TZ
+    ).isoformat()
+
+    existing_events = cal_service.events().list(
+        calendarId=CALENDAR_ID,
+        timeMin=time_min,
+        timeMax=time_max,
+        singleEvents=True,
+        maxResults=500,
+    ).execute().get("items", [])
+
+    deleted_orphans = 0
+    for ev in existing_events:
+        ev_id = ev.get("id", "")
+        if ev_id.startswith("prn") and ev_id not in valid_gcal_ids:
             try:
-                cal_service.events().delete(
-                    calendarId=CALENDAR_ID, eventId=make_gcal_id(old_id)
-                ).execute()
+                cal_service.events().delete(calendarId=CALENDAR_ID, eventId=ev_id).execute()
+                deleted_orphans += 1
                 time.sleep(0.35)
             except Exception:
                 pass
 
+    # Record removed lessons for phone alerts
+    for old_id, old_info in old_state.items():
+        if old_id not in new_state and old_info["start"][:10] >= week_start.isoformat():
+            changes.append(f"Removed: {old_info['summary']} ({old_info['start'][:16]})")
+
     with open(STATE_FILE, "w") as f:
         json.dump(new_state, f, indent=2)
 
-    print(f"Calendar writes performed: {writes}", flush=True)
+    print(
+        f"Calendar writes: {writes} | Duplicate/orphan events cleaned: {deleted_orphans}",
+        flush=True,
+    )
     if changes:
         body = "\n".join(changes[:6])
         if len(changes) > 6:
