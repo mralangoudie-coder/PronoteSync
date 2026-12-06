@@ -94,20 +94,11 @@ def make_gcal_id(lesson_id: str) -> str:
     return f"prn{clean}"[:1024]
 
 
-def upsert_event_with_retry(cal_service, calendar_id: str, event_body: dict):
-    """Inserts or updates a calendar event with automatic retry on rate limits."""
-    for attempt in range(5):
+def call_with_retry(fn):
+    """Executes a Google Calendar API request with exponential backoff on rate limits."""
+    for attempt in range(6):
         try:
-            try:
-                cal_service.events().insert(calendarId=calendar_id, body=event_body).execute()
-            except HttpError as err:
-                if err.resp.status == 409:
-                    cal_service.events().update(
-                        calendarId=calendar_id, eventId=event_body["id"], body=event_body
-                    ).execute()
-                else:
-                    raise
-            return
+            return fn()
         except HttpError as err:
             if err.resp.status in (403, 429) and "rateLimitExceeded" in str(err):
                 wait = 2 ** attempt
@@ -117,12 +108,37 @@ def upsert_event_with_retry(cal_service, calendar_id: str, event_body: dict):
                 raise
 
 
+def upsert_event(cal_service, calendar_id: str, event_body: dict, exists_in_gcal: bool):
+    """Updates an existing event or inserts a missing one."""
+    if exists_in_gcal:
+        call_with_retry(
+            lambda: cal_service.events().update(
+                calendarId=calendar_id, eventId=event_body["id"], body=event_body
+            ).execute()
+        )
+    else:
+        try:
+            call_with_retry(
+                lambda: cal_service.events().insert(
+                    calendarId=calendar_id, body=event_body
+                ).execute()
+            )
+        except HttpError as err:
+            if err.resp.status == 409:
+                call_with_retry(
+                    lambda: cal_service.events().update(
+                        calendarId=calendar_id, eventId=event_body["id"], body=event_body
+                    ).execute()
+                )
+            else:
+                raise
+
+
 def deduplicate_lessons(lessons):
     """
-    Removes duplicate Pronote entries in the same time slot:
-    - If an identical (start, end, subject) appears twice, keep one.
-    - If a slot has both an active replacement lesson and a [CANCELED] lesson,
-      drop the canceled duplicate so the calendar stays clean.
+    Removes only exact duplicates (same start, end, subject, room, and canceled state),
+    and hides a [CANCELED] entry only if an identical subject has an active replacement
+    in the exact same time slot.
     """
     by_slot = {}
     for lesson in lessons:
@@ -130,21 +146,47 @@ def deduplicate_lessons(lessons):
         by_slot.setdefault(slot_key, []).append(lesson)
 
     cleaned = []
-    for slot_key, slot_lessons in sorted(by_slot.items()):
-        has_active = any(not l.canceled for l in slot_lessons)
-        seen_signatures = set()
+    for _, slot_lessons in sorted(by_slot.items()):
+        active_subjects = {
+            (l.subject.name if l.subject else "") for l in slot_lessons if not l.canceled
+        }
+        seen = set()
         for l in slot_lessons:
-            # Hide canceled entry if an active replacement exists in the exact same slot
-            if has_active and l.canceled:
-                continue
             subj = l.subject.name if l.subject else "Unknown Subject"
-            sig = (subj, l.classroom or "", l.canceled)
-            if sig in seen_signatures:
+            if l.canceled and subj in active_subjects:
                 continue
-            seen_signatures.add(sig)
+            sig = (subj, l.classroom or "", l.start.isoformat(), l.end.isoformat(), l.canceled)
+            if sig in seen:
+                continue
+            seen.add(sig)
             cleaned.append(l)
 
     return cleaned
+
+
+def fetch_existing_gcal_events(cal_service, calendar_id: str, time_min: str, time_max: str) -> dict:
+    """Fetches all existing prn* events in the target window from Google Calendar."""
+    events_by_id = {}
+    page_token = None
+    while True:
+        resp = call_with_retry(
+            lambda: cal_service.events().list(
+                calendarId=calendar_id,
+                timeMin=time_min,
+                timeMax=time_max,
+                singleEvents=True,
+                maxResults=250,
+                pageToken=page_token,
+            ).execute()
+        )
+        for ev in resp.get("items", []):
+            ev_id = ev.get("id", "")
+            if ev_id.startswith("prn"):
+                events_by_id[ev_id] = ev
+        page_token = resp.get("nextPageToken")
+        if not page_token:
+            break
+    return events_by_id
 
 
 def sync():
@@ -174,7 +216,7 @@ def sync():
     raw_lessons = client.lessons(week_start, end_date)
     lessons = deduplicate_lessons(raw_lessons)
     print(
-        f"Fetched {len(raw_lessons)} raw lessons -> {len(lessons)} unique lessons "
+        f"Fetched {len(raw_lessons)} raw lessons -> {len(lessons)} lessons "
         f"from {week_start} to {end_date}.",
         flush=True,
     )
@@ -192,10 +234,19 @@ def sync():
         with open(STATE_FILE, "r") as f:
             old_state = json.load(f)
 
+    cal_service = get_calendar_service()
+    time_min = datetime.datetime.combine(week_start, datetime.time.min, tzinfo=PARIS_TZ).isoformat()
+    time_max = datetime.datetime.combine(
+        end_date + datetime.timedelta(days=1), datetime.time.min, tzinfo=PARIS_TZ
+    ).isoformat()
+
+    # Check what is ACTUALLY on Google Calendar right now so missing events self-heal
+    gcal_events = fetch_existing_gcal_events(cal_service, CALENDAR_ID, time_min, time_max)
+    print(f"Found {len(gcal_events)} existing Pronote events on Google Calendar.", flush=True)
+
     new_state = {}
     valid_gcal_ids = set()
     changes = []
-    cal_service = get_calendar_service()
     writes = 0
 
     for lesson in lessons:
@@ -220,15 +271,29 @@ def sync():
         }
 
         when = lesson.start.strftime("%a %d %b %H:%M")
-        is_new = lesson_id not in old_state
-        is_changed = (not is_new) and (old_state[lesson_id]["fingerprint"] != fingerprint)
+        is_new_in_state = lesson_id not in old_state
+        is_changed_in_state = (not is_new_in_state) and (
+            old_state[lesson_id]["fingerprint"] != fingerprint
+        )
 
-        if is_new and old_state:
+        if is_new_in_state and old_state:
             changes.append(f"Added: {summary} ({when})")
-        elif is_changed:
+        elif is_changed_in_state:
             changes.append(f"Updated: {summary} ({when}) - {status}")
 
-        if is_new or is_changed:
+        # Verify against actual Google Calendar content, not just schedule_state.json
+        existing_ev = gcal_events.get(gcal_id)
+        expected_color = "11" if lesson.canceled else "9"
+        needs_gcal_write = (
+            existing_ev is None
+            or existing_ev.get("summary") != summary
+            or existing_ev.get("location", "") != room
+            or existing_ev.get("colorId") != expected_color
+            or existing_ev.get("start", {}).get("dateTime") != start_iso
+            or existing_ev.get("end", {}).get("dateTime") != end_iso
+        )
+
+        if needs_gcal_write:
             event_body = {
                 "id": gcal_id,
                 "summary": summary,
@@ -236,38 +301,27 @@ def sync():
                 "description": f"Teacher: {lesson.teacher_name or 'N/A'}\nStatus: {status}",
                 "start": {"dateTime": start_iso, "timeZone": "Europe/Paris"},
                 "end": {"dateTime": end_iso, "timeZone": "Europe/Paris"},
-                "colorId": "11" if lesson.canceled else "9",
+                "colorId": expected_color,
             }
-            upsert_event_with_retry(cal_service, CALENDAR_ID, event_body)
+            upsert_event(cal_service, CALENDAR_ID, event_body, exists_in_gcal=(existing_ev is not None))
             writes += 1
-            time.sleep(0.35)
+            time.sleep(0.25)
 
-    # Sweep Google Calendar in the synced window for any orphaned/duplicate prn* events
-    time_min = datetime.datetime.combine(week_start, datetime.time.min, tzinfo=PARIS_TZ).isoformat()
-    time_max = datetime.datetime.combine(
-        end_date + datetime.timedelta(days=1), datetime.time.min, tzinfo=PARIS_TZ
-    ).isoformat()
-
-    existing_events = cal_service.events().list(
-        calendarId=CALENDAR_ID,
-        timeMin=time_min,
-        timeMax=time_max,
-        singleEvents=True,
-        maxResults=500,
-    ).execute().get("items", [])
-
+    # Delete orphaned prn* events on Google Calendar that are no longer in Pronote
     deleted_orphans = 0
-    for ev in existing_events:
-        ev_id = ev.get("id", "")
-        if ev_id.startswith("prn") and ev_id not in valid_gcal_ids:
+    for ev_id in gcal_events:
+        if ev_id not in valid_gcal_ids:
             try:
-                cal_service.events().delete(calendarId=CALENDAR_ID, eventId=ev_id).execute()
+                call_with_retry(
+                    lambda eid=ev_id: cal_service.events().delete(
+                        calendarId=CALENDAR_ID, eventId=eid
+                    ).execute()
+                )
                 deleted_orphans += 1
-                time.sleep(0.35)
+                time.sleep(0.25)
             except Exception:
                 pass
 
-    # Record removed lessons for phone alerts
     for old_id, old_info in old_state.items():
         if old_id not in new_state and old_info["start"][:10] >= week_start.isoformat():
             changes.append(f"Removed: {old_info['summary']} ({old_info['start'][:16]})")
@@ -276,7 +330,7 @@ def sync():
         json.dump(new_state, f, indent=2)
 
     print(
-        f"Calendar writes: {writes} | Duplicate/orphan events cleaned: {deleted_orphans}",
+        f"Calendar writes (inserted/restored): {writes} | Orphans removed: {deleted_orphans}",
         flush=True,
     )
     if changes:
@@ -286,7 +340,7 @@ def sync():
         send_phone_alert(f"Pronote Update - {child.name}", body)
         print("Sent alert:\n", body, flush=True)
     else:
-        print(f"Sync complete ({len(lessons)} lessons tracked). No changes detected.", flush=True)
+        print(f"Sync complete ({len(lessons)} lessons verified). No changes detected.", flush=True)
 
 
 if __name__ == "__main__":
