@@ -23,7 +23,9 @@ STATE_FILE = "schedule_state.json"
 DAYS_AHEAD = 14
 
 
-def enc_hauts_de_seine_login(username: str, password: str) -> requests.cookies.RequestsCookieJar:
+def enc_hauts_de_seine_login(
+    username: str, password: str, pronote_url: str = PRONOTE_URL
+) -> requests.cookies.RequestsCookieJar:
     """Custom ENT handler for Mon Collège Hauts-de-Seine (Keycloak CAS)."""
     print("Connecting to Pronote / ENT...", flush=True)
     session = requests.Session()
@@ -31,7 +33,7 @@ def enc_hauts_de_seine_login(username: str, password: str) -> requests.cookies.R
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
     })
 
-    resp = session.get(PRONOTE_URL, timeout=15)
+    resp = session.get(pronote_url, timeout=15)
     print(f"Redirected to: {resp.url}", flush=True)
 
     match = re.search(r'<form[^>]+id="kc-form-login"[^>]+action="([^"]+)"', resp.text)
