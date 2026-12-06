@@ -3,20 +3,32 @@ import json
 import os
 import requests
 import pronotepy
+import pronotepy.ent
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 
 # --- CONFIGURATION ---
 PRONOTE_URL = "https://0920877d.index-education.net/pronote/parent.html"
-PRONOTE_USER = os.environ.get("PRONOTE_USER", "YOUR_PRONOTE_USERNAME")
-PRONOTE_PASS = os.environ.get("PRONOTE_PASS", "YOUR_PRONOTE_PASSWORD")
+PRONOTE_USER = os.environ.get("PRONOTE_USER", "YOUR_ENT_USERNAME")
+PRONOTE_PASS = os.environ.get("PRONOTE_PASS", "YOUR_ENT_PASSWORD")
 CALENDAR_ID = os.environ.get("CALENDAR_ID", "YOUR_CALENDAR_ID@group.calendar.google.com")
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "pronote-alerts-change-me-991")
 
 GOOGLE_TOKEN_FILE = "google_token.json"
 STATE_FILE = "schedule_state.json"
 DAYS_AHEAD = 14
+
+
+def get_ent_handler():
+    """Finds the Hauts-de-Seine ENT handler in the installed pronotepy version."""
+    for name in ("enc_hauts_de_seine", "ent_hauts_de_seine", "oze_ent"):
+        handler = getattr(pronotepy.ent, name, None)
+        if handler:
+            print(f"Using ENT handler: pronotepy.ent.{name}", flush=True)
+            return handler
+    available = [attr for attr in dir(pronotepy.ent) if not attr.startswith("_")]
+    raise RuntimeError(f"Hauts-de-Seine ENT handler not found. Available: {available}")
 
 
 def send_phone_alert(title: str, message: str):
@@ -46,22 +58,21 @@ def get_calendar_service():
 
 
 def sync():
-    # Diagnostic check: inspect what HTML Pronote returns
-    resp = requests.get(PRONOTE_URL, timeout=15)
-    print("Status:", resp.status_code, "Final URL:", resp.url, flush=True)
-    print("HTML snippet:", resp.text[:500], flush=True)
+    ent_func = get_ent_handler()
 
-    # 1. Connect to Pronote
+    # 1. Connect to Pronote via Mon Collège Hauts-de-Seine ENT
     client = pronotepy.ParentClient(
         PRONOTE_URL,
         username=PRONOTE_USER,
         password=PRONOTE_PASS,
+        ent=ent_func,
     )
     if not client.logged_in:
-        raise RuntimeError("Failed to log into Pronote. Check username/password.")
+        raise RuntimeError("Failed to log into Mon Collège Hauts-de-Seine. Check ENT username/password.")
 
     child = client.children[0]
     client.set_child(child)
+    print(f"Logged in successfully. Syncing timetable for: {child.name}", flush=True)
 
     today = datetime.date.today()
     end_date = today + datetime.timedelta(days=DAYS_AHEAD)
@@ -134,7 +145,7 @@ def sync():
         send_phone_alert(f"Pronote Update - {child.name}", body)
         print("Sent alert:\n", body, flush=True)
     else:
-        print("Sync complete. No changes detected.", flush=True)
+        print(f"Sync complete ({len(lessons)} lessons synced). No changes detected.", flush=True)
 
 
 if __name__ == "__main__":
