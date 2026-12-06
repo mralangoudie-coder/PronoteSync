@@ -7,7 +7,7 @@ from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 
-# --- CONFIGURATION (Loaded from Environment Variables or Defaults) ---
+# --- CONFIGURATION ---
 PRONOTE_URL = "https://0920877d.index-education.net/pronote/parent.html"
 PRONOTE_USER = os.environ.get("PRONOTE_USER", "YOUR_PRONOTE_USERNAME")
 PRONOTE_PASS = os.environ.get("PRONOTE_PASS", "YOUR_PRONOTE_PASSWORD")
@@ -46,6 +46,11 @@ def get_calendar_service():
 
 
 def sync():
+    # Diagnostic check: inspect what HTML Pronote returns
+    resp = requests.get(PRONOTE_URL, timeout=15)
+    print("Status:", resp.status_code, "Final URL:", resp.url, flush=True)
+    print("HTML snippet:", resp.text[:500], flush=True)
+
     # 1. Connect to Pronote
     client = pronotepy.ParentClient(
         PRONOTE_URL,
@@ -127,9 +132,9 @@ def sync():
         if len(changes) > 6:
             body += f"\n...and {len(changes) - 6} more changes."
         send_phone_alert(f"Pronote Update - {child.name}", body)
-        print("Sent alert:\n", body)
+        print("Sent alert:\n", body, flush=True)
     else:
-        print("Sync complete. No changes detected.")
+        print("Sync complete. No changes detected.", flush=True)
 
 
 if __name__ == "__main__":
