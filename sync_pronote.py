@@ -9,6 +9,7 @@ import pronotepy
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 print("--- Starting Pronote Sync ---", flush=True)
 
@@ -93,6 +94,29 @@ def make_gcal_id(lesson_id: str) -> str:
     return f"prn{clean}"[:1024]
 
 
+def upsert_event_with_retry(cal_service, calendar_id: str, event_body: dict):
+    """Inserts or updates a calendar event with automatic retry on rate limits."""
+    for attempt in range(5):
+        try:
+            try:
+                cal_service.events().insert(calendarId=calendar_id, body=event_body).execute()
+            except HttpError as err:
+                if err.resp.status == 409:  # Event ID already exists -> update it
+                    cal_service.events().update(
+                        calendarId=calendar_id, eventId=event_body["id"], body=event_body
+                    ).execute()
+                else:
+                    raise
+            return
+        except HttpError as err:
+            if err.resp.status in (403, 429) and "rateLimitExceeded" in str(err):
+                wait = 2 ** attempt
+                print(f"Rate limited by Google Calendar, waiting {wait}s...", flush=True)
+                time.sleep(wait)
+            else:
+                raise
+
+
 def sync():
     if not PRONOTE_USER or not PRONOTE_PASS:
         raise RuntimeError("PRONOTE_USER or PRONOTE_PASS secret is empty.")
@@ -112,7 +136,6 @@ def sync():
     client.set_child(child)
     print(f"Syncing timetable for: {child.name}", flush=True)
 
-    # Always use Paris local date and start from Monday of the current week
     today = datetime.datetime.now(PARIS_TZ).date()
     tomorrow = today + datetime.timedelta(days=1)
     week_start = today - datetime.timedelta(days=today.weekday())
@@ -121,7 +144,6 @@ def sync():
     lessons = client.lessons(week_start, end_date)
     print(f"Fetched {len(lessons)} lessons from {week_start} to {end_date}.", flush=True)
 
-    # Log daily breakdown so today, tomorrow, and current week are immediately visible
     by_day = {}
     for l in lessons:
         d = l.start.date()
@@ -138,6 +160,7 @@ def sync():
     new_state = {}
     changes = []
     cal_service = get_calendar_service()
+    writes = 0
 
     for lesson in lessons:
         lesson_id = str(lesson.id)
@@ -166,26 +189,22 @@ def sync():
         elif is_changed:
             changes.append(f"Updated: {summary} ({when}) - {status}")
 
-        event_body = {
-            "id": make_gcal_id(lesson_id),
-            "summary": summary,
-            "location": room,
-            "description": f"Teacher: {lesson.teacher_name or 'N/A'}\nStatus: {status}",
-            "start": {"dateTime": start_iso, "timeZone": "Europe/Paris"},
-            "end": {"dateTime": end_iso, "timeZone": "Europe/Paris"},
-            "colorId": "11" if lesson.canceled else "9",
-        }
+        # Only call Google Calendar API if this lesson is new or changed
+        if is_new or is_changed:
+            event_body = {
+                "id": make_gcal_id(lesson_id),
+                "summary": summary,
+                "location": room,
+                "description": f"Teacher: {lesson.teacher_name or 'N/A'}\nStatus: {status}",
+                "start": {"dateTime": start_iso, "timeZone": "Europe/Paris"},
+                "end": {"dateTime": end_iso, "timeZone": "Europe/Paris"},
+                "colorId": "11" if lesson.canceled else "9",
+            }
+            upsert_event_with_retry(cal_service, CALENDAR_ID, event_body)
+            writes += 1
+            time.sleep(0.35)
 
-        try:
-            cal_service.events().update(
-                calendarId=CALENDAR_ID, eventId=event_body["id"], body=event_body
-            ).execute()
-        except Exception:
-            cal_service.events().insert(calendarId=CALENDAR_ID, body=event_body).execute()
-
-        time.sleep(0.15)  # Prevent Google Calendar API burst rate limits
-
-    # Remove lessons in the synced range that disappeared from Pronote (e.g., rescheduled classes)
+    # Remove lessons in the synced range that disappeared from Pronote
     for old_id, old_info in old_state.items():
         if old_id not in new_state and old_info["start"][:10] >= week_start.isoformat():
             changes.append(f"Removed: {old_info['summary']} ({old_info['start'][:16]})")
@@ -193,13 +212,14 @@ def sync():
                 cal_service.events().delete(
                     calendarId=CALENDAR_ID, eventId=make_gcal_id(old_id)
                 ).execute()
-                time.sleep(0.15)
+                time.sleep(0.35)
             except Exception:
                 pass
 
     with open(STATE_FILE, "w") as f:
         json.dump(new_state, f, indent=2)
 
+    print(f"Calendar writes performed: {writes}", flush=True)
     if changes:
         body = "\n".join(changes[:6])
         if len(changes) > 6:
@@ -207,7 +227,7 @@ def sync():
         send_phone_alert(f"Pronote Update - {child.name}", body)
         print("Sent alert:\n", body, flush=True)
     else:
-        print(f"Sync complete ({len(lessons)} lessons synced). No changes detected.", flush=True)
+        print(f"Sync complete ({len(lessons)} lessons tracked). No changes detected.", flush=True)
 
 
 if __name__ == "__main__":
