@@ -26,6 +26,10 @@ STATE_FILE = "schedule_state.json"
 PARIS_TZ = ZoneInfo("Europe/Paris")
 DAYS_AHEAD = 21
 
+# Remaining Google Calendar colorIds not reserved by fixed categories
+# ('1': Lavender, '2': Sage, '7': Peacock, '8': Graphite, '10': Basil, '4': Flamingo)
+UNKNOWN_STATUS_PALETTE = ["10", "7", "1", "2", "4", "8"]
+
 
 def enc_hauts_de_seine_login(
     username: str, password: str, pronote_url: str = PRONOTE_URL
@@ -93,10 +97,12 @@ def get_calendar_service():
 def extract_lesson_parts(lesson):
     """
     Returns (title, status_label, color_id) for any Pronote lesson or special event:
-    - Yellow ('5'): Special sessions (Session de conseil, Sortie, Examen, Brevet, Devoir)
+    - Grape / Burgundy ('3'): Session de conseil / Conseil de classe
+    - Yellow ('5'): Exceptional / Trips / Exams (Sortie, Examen, Brevet, Devoir, Exceptionnel)
     - Red ('11'): Canceled / Prof. absent / Classe absente
     - Orange ('6'): Room/schedule modification / Remplacement / Déplacé
     - Blue ('9'): Normal class
+    - Deterministic unused palette ('10','7','1','2','4','8'): Any unknown Pronote status
     """
     subj = (lesson.subject.name if lesson.subject else "").strip()
     group = (getattr(lesson, "group_name", None) or "").strip()
@@ -116,10 +122,11 @@ def extract_lesson_parts(lesson):
 
     combined = f"{status_label} {title}".lower()
 
-    # Check active special sessions FIRST (Pronote sets canceled=True on Session de conseil)
-    if any(
+    if "conseil" in combined:
+        color_id = "3"   # Grape / Burgundy (distinct from Tomato Red & Banana Yellow)
+    elif any(
         kw in combined
-        for kw in ("conseil", "sortie", "examen", "brevet", "devoir", "réunion", "reunion")
+        for kw in ("sortie", "examen", "brevet", "devoir", "exceptionnel", "réunion", "reunion")
     ):
         color_id = "5"   # Yellow (Banana)
     elif lesson.canceled or any(
@@ -131,7 +138,11 @@ def extract_lesson_parts(lesson):
     ):
         color_id = "6"   # Orange (Tangerine)
     elif status_label:
-        color_id = "5"   # Yellow (Banana) for any other non-normal Pronote badge
+        # Unknown non-normal status -> assign a deterministic distinct color from unused palette
+        idx = int(hashlib.md5(status_label.lower().encode("utf-8")).hexdigest(), 16) % len(
+            UNKNOWN_STATUS_PALETTE
+        )
+        color_id = UNKNOWN_STATUS_PALETTE[idx]
     else:
         color_id = "9"   # Blue (Blueberry)
 
