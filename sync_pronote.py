@@ -2,7 +2,7 @@ import datetime
 import json
 import os
 import re
-import sys
+import time
 import requests
 import pronotepy
 from google.oauth2.credentials import Credentials
@@ -20,7 +20,7 @@ NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
 
 GOOGLE_TOKEN_FILE = "google_token.json"
 STATE_FILE = "schedule_state.json"
-DAYS_AHEAD = 14
+DAYS_AHEAD = 21
 
 
 def enc_hauts_de_seine_login(
@@ -34,8 +34,6 @@ def enc_hauts_de_seine_login(
     })
 
     resp = session.get(pronote_url, timeout=15)
-    print(f"Redirected to: {resp.url}", flush=True)
-
     match = re.search(r'<form[^>]+id="kc-form-login"[^>]+action="([^"]+)"', resp.text)
     if not match:
         match = re.search(r'<form[^>]+action="([^"]+)"', resp.text)
@@ -48,7 +46,6 @@ def enc_hauts_de_seine_login(
         data={"username": username, "password": password, "credentialId": ""},
         timeout=15,
     )
-    print(f"Post-login URL: {login_resp.url}", flush=True)
 
     if "index-education.net" not in login_resp.url:
         raise RuntimeError(
@@ -89,6 +86,11 @@ def get_calendar_service():
     return build("calendar", "v3", credentials=creds)
 
 
+def make_gcal_id(lesson_id: str) -> str:
+    clean = "".join(c for c in lesson_id.lower() if c in "0123456789abcdefghijklmnopqrstuv")
+    return f"prn{clean}"[:1024]
+
+
 def sync():
     if not PRONOTE_USER or not PRONOTE_PASS:
         raise RuntimeError("PRONOTE_USER or PRONOTE_PASS secret is empty.")
@@ -104,7 +106,6 @@ def sync():
     if not client.logged_in:
         raise RuntimeError("Failed to log into Pronote after ENT redirect.")
 
-    print(f"Children found on account: {[c.name for c in client.children]}", flush=True)
     child = client.children[0]
     client.set_child(child)
     print(f"Syncing timetable for: {child.name}", flush=True)
@@ -113,6 +114,14 @@ def sync():
     end_date = today + datetime.timedelta(days=DAYS_AHEAD)
     lessons = client.lessons(today, end_date)
     print(f"Fetched {len(lessons)} lessons between {today} and {end_date}.", flush=True)
+
+    # Log count per ISO week so empty/holiday weeks are obvious
+    by_week = {}
+    for l in lessons:
+        wk = l.start.strftime("%Y-W%V (week of %d %b)")
+        by_week[wk] = by_week.get(wk, 0) + 1
+    for wk, count in sorted(by_week.items()):
+        print(f"  {wk}: {count} lessons", flush=True)
 
     old_state = {}
     if os.path.exists(STATE_FILE):
@@ -142,15 +151,16 @@ def sync():
         }
 
         when = lesson.start.strftime("%a %d %b %H:%M")
-        if lesson_id not in old_state:
-            if old_state:
-                changes.append(f"Added: {summary} ({when})")
-        elif old_state[lesson_id]["fingerprint"] != fingerprint:
+        is_new = lesson_id not in old_state
+        is_changed = (not is_new) and (old_state[lesson_id]["fingerprint"] != fingerprint)
+
+        if is_new and old_state:
+            changes.append(f"Added: {summary} ({when})")
+        elif is_changed:
             changes.append(f"Updated: {summary} ({when}) - {status}")
 
-        clean_id = "prn" + "".join(c for c in lesson_id.lower() if c in "0123456789abcdefghijklmnopqrstuv")
         event_body = {
-            "id": clean_id[:1024],
+            "id": make_gcal_id(lesson_id),
             "summary": summary,
             "location": room,
             "description": f"Teacher: {lesson.teacher_name or 'N/A'}\nStatus: {status}",
@@ -165,6 +175,20 @@ def sync():
             ).execute()
         except Exception:
             cal_service.events().insert(calendarId=CALENDAR_ID, body=event_body).execute()
+
+        time.sleep(0.15)  # Prevent Google Calendar API burst rate limits
+
+    # Remove future lessons that disappeared from Pronote (e.g., rescheduled classes)
+    for old_id, old_info in old_state.items():
+        if old_id not in new_state and old_info["start"][:10] >= today.isoformat():
+            changes.append(f"Removed: {old_info['summary']} ({old_info['start'][:16]})")
+            try:
+                cal_service.events().delete(
+                    calendarId=CALENDAR_ID, eventId=make_gcal_id(old_id)
+                ).execute()
+                time.sleep(0.15)
+            except Exception:
+                pass
 
     with open(STATE_FILE, "w") as f:
         json.dump(new_state, f, indent=2)
